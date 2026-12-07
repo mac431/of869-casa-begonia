@@ -196,6 +196,9 @@ function planView(a,p){
   const chips=(isPlanta?others.map(q=>`<a class="chip" href="#${q.id}"><b>${esc(q.t)}</b><small>${[...new Set(q.hs.map(h=>h.no))].join(' · ')||'ver plano'}</small></a>`).join('')
     :tags.map(t=>{const m=byId(short(a.pres)+'-'+t);return m?`<a class="chip" href="#m-${m.id}"><b>${esc(t)}</b><small>${esc(m.nombre.toLowerCase().slice(0,38))}</small>${dots(m)}</a>`
       :`<a class="chip" href="#t-${short(a.pres)}-${esc(t)}"><b>${esc(t)}</b><small>no está en los listados</small><span class="dot dA"></span></a>`}).join(''))
+    +D.modulos.filter(m=>m.pres===a.pres&&!m.cod.startsWith('ZOC')&&!a.planos.some(q=>q.hs.some(h=>h.no===m.no)))
+      .sort((x,y)=>(parseInt(x.no,10)||0)-(parseInt(y.no,10)||0))
+      .map(m=>`<a class="chip" href="#m-${m.id}"><b>${esc(m.no)}</b><small>${esc(m.nombre.toLowerCase().slice(0,30))} · sin número en el plano</small></a>`).join('')
     +`<a class="chip" href="#modulos"><b>Todos</b><small>los módulos del área</small></a>`;
   $app.innerHTML=`<div class="bar"><div><h2>${esc(a.nombre)} · ${esc(p.t)}</h2><div class="hint">${isPlanta?'Toca una elevación abajo para ver sus muebles':'Toca un número para ver la ficha del mueble'}</div></div>
   <div class="zoom"><button class="btn" id="tg" aria-pressed="${clean}">${clean?'Mostrar marcas':'Ocultar marcas'}</button><button class="btn" data-z="-1" aria-label="Alejar">−</button><button class="btn" data-z="0" id="zp">Ajustar</button><button class="btn" data-z="1" aria-label="Acercar">+</button></div></div>
@@ -346,7 +349,7 @@ $area.onchange=()=>{const h=(location.hash||'').slice(1);setArea($area.value);
   if(h.startsWith('t-')){location.hash='revisar';return}
   location.hash=first.id};
 window.addEventListener('hashchange',route);
-fetch('data.json?v=3',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;
+fetch('data.json?v=4',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;
   $area.innerHTML=D.areas.map(a=>`<option value="${short(a.pres)}">${esc(a.nombre)} · ${esc(a.pres)}</option>`).join('');
   let k=null;try{k=localStorage.getItem('fabarea')}catch(e){}setArea(k);initShare();route()})
  .catch(()=>{$app.innerHTML='<p class="hint">No se pudieron cargar los datos de la orden. Revisa la conexión y recarga; si ya la abriste antes con Wi-Fi, debería abrir sin internet.</p>'});
