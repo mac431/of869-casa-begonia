@@ -346,7 +346,7 @@ $area.onchange=()=>{const h=(location.hash||'').slice(1);setArea($area.value);
   if(h.startsWith('t-')){location.hash='revisar';return}
   location.hash=first.id};
 window.addEventListener('hashchange',route);
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;
+fetch('data.json?v=3',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;
   $area.innerHTML=D.areas.map(a=>`<option value="${short(a.pres)}">${esc(a.nombre)} · ${esc(a.pres)}</option>`).join('');
   let k=null;try{k=localStorage.getItem('fabarea')}catch(e){}setArea(k);initShare();route()})
  .catch(()=>{$app.innerHTML='<p class="hint">No se pudieron cargar los datos de la orden. Revisa la conexión y recarga; si ya la abriste antes con Wi-Fi, debería abrir sin internet.</p>'});
