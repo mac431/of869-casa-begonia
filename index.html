@@ -185,9 +185,11 @@ function navHtml(cur){
 function planView(a,p){
   lastPlan=p.id;const isPlanta=!p.hs.length&&p.t==='Planta';
   const pad=14;
-  const hs=p.hs.map(h=>{const id=short(a.pres)+'-'+h.no;
+  // Estándar: la zona tocable cubre el mueble completo (no solo el número). Las piezas más pequeñas quedan encima.
+  const area=h=>h.b?(h.b[2]-h.b[0])*(h.b[3]-h.b[1]):(h.w+2*pad)*(h.h+2*pad);
+  const hs=[...p.hs].sort((u,v)=>area(v)-area(u)).map(h=>{const id=short(a.pres)+'-'+h.no;
     const href=h.ok?`#m-${id}`:`#t-${id}`;
-    const x=h.x-pad,y=h.y-pad,w=h.w+2*pad,hh=h.h+2*pad;
+    const [x,y,w,hh]=h.b?[h.b[0],h.b[1],h.b[2]-h.b[0],h.b[3]-h.b[1]]:[h.x-pad,h.y-pad,h.w+2*pad,h.h+2*pad];
     return `<a class="hs ${h.ok?'':'unk'}" data-k="${esc(h.no)}" href="${href}" style="left:${x/p.w*100}%;top:${y/p.h*100}%;width:${w/p.w*100}%;height:${hh/p.h*100}%" aria-label="Módulo ${esc(h.no)}"><span>${esc(h.no)}</span></a>`}).join('');
   const others=a.planos.filter(q=>q.id!==p.id);
   const tags=[...new Set(p.hs.map(h=>h.no))];
@@ -334,7 +336,15 @@ function route(){
   else{const p=AREA.planos.find(x=>x.hs.length)||AREA.planos[0];location.replace('#'+p.id);return}
   navHtml(cur);if(!pp)window.scrollTo(0,0);
 }
-$area.onchange=()=>{setArea($area.value);const p=AREA.planos.find(x=>x.hs.length)||AREA.planos[0];location.hash=p.id};
+// Al cambiar de cuarto se mantiene la pestaña que se está viendo (Módulos, Revisar, Materiales o el mismo tipo de plano).
+$area.onchange=()=>{const h=(location.hash||'').slice(1);setArea($area.value);
+  const first=AREA.planos.find(x=>x.hs.length)||AREA.planos[0];
+  if(h==='modulos'||h==='revisar'||h==='materiales'){route();return}
+  const [pa,pp]=planById(h);
+  if(pp){const suf=pp.id.split('-')[1];location.hash=(AREA.planos.find(x=>x.id.endsWith('-'+suf))||first).id;return}
+  if(h.startsWith('m-')||h.startsWith('sel-')){location.hash='modulos';return}
+  if(h.startsWith('t-')){location.hash='revisar';return}
+  location.hash=first.id};
 window.addEventListener('hashchange',route);
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;
   $area.innerHTML=D.areas.map(a=>`<option value="${short(a.pres)}">${esc(a.nombre)} · ${esc(a.pres)}</option>`).join('');
